@@ -285,7 +285,7 @@ add_bullet('Logout button')
 add_bullet('Role indicator badge (Admin or Read Only)')
 
 add_heading('Dashboard Profiles', 2)
-add_para('Dashboard Profiles let each user save multiple named tile layouts and switch between them instantly. A weather-monitoring profile might keep the radar and lightning tile front and center; an operating profile might lead with the FlexRadio status and CW decoder.')
+add_para('Dashboard Profiles let each user save multiple named tile layouts and switch between them instantly. A weather-monitoring profile might keep the radar and lightning tile front and center; an operating profile might lead with the FlexRadio status and DX cluster.')
 add_bullet('Click the Profile button in the top nav to open the profile switcher — the active profile is highlighted. Click any profile name to switch to it immediately.')
 add_bullet('Manage profiles in Settings → Profiles: add, rename, delete, and update profiles. Clicking a profile name in the settings list also switches to it.')
 add_bullet('When a profile is active, dragging tiles auto-saves the new order to that profile.')

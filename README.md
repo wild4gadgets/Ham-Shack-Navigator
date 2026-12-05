@@ -30,15 +30,6 @@ Connects directly to a FlexRadio 6000/6400 series radio over TCP:
 - **Keyboard shortcuts** — `,` and `.` for small steps, `<` and `>` for large steps — for hands-free tuning while operating
 - **Step sizes are configurable** in Settings → FlexRadio (defaults: 50 kHz small, 100 kHz large)
 
-### CW Decoder
-
-** EXPERIMENTAL ** When the FlexRadio is in CW mode, Ham Shack Navigator can decode Morse code in real time from the DAX audio stream:
-
-- **Two-line scrolling display** of decoded text in green monospace
-- **WPM** and **SNR** shown live
-- **Tone frequency** and **detection threshold** adjustable from the tile
-- The decoder tile appears automatically when the radio enters CW mode
-
 ### Station Equipment Control
 
 - **TP-Link Kasa** smart strips and plugs — individually labeled and controllable from the dashboard
@@ -91,7 +82,7 @@ Ham Shack Navigator runs as a Docker container. The backend is a **FastAPI** (Py
 - A [Tomorrow.io](https://www.tomorrow.io/) API key (free tier works)
 
 **Optional:**
-- FlexRadio 6000/6400 series (SmartSDR required for DAX audio/CW decoding)
+- FlexRadio 6000/6400 series
 - TP-Link Kasa smart plugs/strips
 - Shelly smart relays (Gen 1 or Gen 2)
 - Home Assistant instance

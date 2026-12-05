@@ -801,7 +801,7 @@ async def regenerate_webhook_key(db: AsyncSession = Depends(get_db), _: User = D
 
 # --- Dashboard Layout ---
 _DEFAULT_TILE_ORDER = [
-    "monitoring", "cw", "weather", "forecast",
+    "monitoring", "weather", "forecast",
     "radar", "solar", "alerts", "psk", "events",
 ]
 

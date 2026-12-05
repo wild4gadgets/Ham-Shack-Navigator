@@ -79,7 +79,7 @@ export function renderHelp(container) {
     <li>IFTTT account (for webhook integrations)</li>
     <li>TP-Link Kasa smart plugs/strips on your local network</li>
     <li>Shelly smart relays (Gen 1 or Gen 2) on your local network</li>
-    <li>FlexRadio 6000/6400 series on your local network (SmartSDR required for DAX audio)</li>
+    <li>FlexRadio 6000/6400 series on your local network</li>
     <li>Home Assistant instance</li>
   </ul>
 
@@ -440,15 +440,12 @@ docker compose logs app -f</pre>
   <h4 style="color:#7eb8f7">FlexRadio 6000/6400 Series</h4>
   <p>Configure in <strong>Settings → FlexRadio</strong>. Enter the local IP address of your FlexRadio and enable the connection. Once connected, the status bar shows real-time frequency, mode, power, SWR, and TX/RX state with full interactive controls (see Section 5).</p>
 
-  <p><strong>DAX Audio</strong></p>
-  <p>Ham Shack Navigator can receive the FlexRadio DAX (Digital Audio eXchange) RX audio stream over UDP. Enable <strong>DAX RX audio stream</strong> in Settings → FlexRadio and set the <strong>DAX Channel</strong> to match the channel assigned to your primary slice in SmartSDR.</p>
-
   <p><strong>Frequency Step Sizes</strong></p>
   <p>The step sizes used by the &lt;&lt;/&lt;/&gt;/&gt;&gt; buttons and keyboard shortcuts are configurable in Settings → FlexRadio → Frequency Step Sizes. Defaults are 50 kHz (small) and 100 kHz (large). Sizes are stored in kHz and can be set to any value (e.g., 1 kHz, 5 kHz, 500 kHz).</p>
 
   <div class="alert alert-warning mt-2 mb-3" style="background:#2a2000;border-color:#6a5000;color:#d4a800;font-size:0.9rem">
     <i class="bi bi-exclamation-triangle me-2"></i>
-    <strong>After changing Python-side settings (IP address, DAX settings, step sizes):</strong> Settings are saved immediately when you click Save. However, if you update and rebuild the application from a new release, you must run <code>docker compose up --build -d</code> to pick up backend changes. The radio connection restarts automatically when FlexRadio settings are saved.
+    <strong>After changing Python-side settings (IP address, step sizes):</strong> Settings are saved immediately when you click Save. However, if you update and rebuild the application from a new release, you must run <code>docker compose up --build -d</code> to pick up backend changes. The radio connection restarts automatically when FlexRadio settings are saved.
   </div>
 
   <h4 style="color:#7eb8f7;margin-top:1.5rem">Home Assistant</h4>
@@ -480,7 +477,7 @@ docker compose logs app -f</pre>
       <tr><td><strong>Thresholds</strong></td><td>Wind mph, lightning miles, poll interval, cooldown, NWS alert notify level</td><td>Drives automatic shutdown logic. NWS alert notifications fire on new alerts through all configured channels.</td></tr>
       <tr><td><strong>DX Cluster</strong></td><td>Region (NA/EU/AS/AF/SA/OC), refresh interval</td><td>Affects band activity heatmap.</td></tr>
       <tr><td><strong>PSK Reporter</strong></td><td>Default callsign, direction, bands, modes, timespan</td><td>Persisted dashboard defaults.</td></tr>
-      <tr><td><strong>FlexRadio</strong></td><td>Radio IP, enable toggle, DAX RX enable, DAX channel, small step (kHz), large step (kHz)</td><td>FlexRadio 6000/6400 series. DAX requires SmartSDR running on the same network. Step sizes control &lt;&lt;/&lt;/&gt;/&gt;&gt; buttons and keyboard shortcuts.</td></tr>
+      <tr><td><strong>FlexRadio</strong></td><td>Radio IP, enable toggle, small step (kHz), large step (kHz)</td><td>FlexRadio 6000/6400 series. Step sizes control &lt;&lt;/&lt;/&gt;/&gt;&gt; buttons and keyboard shortcuts.</td></tr>
       <tr><td><strong>Kasa Devices</strong></td><td>Device IP, name, type, port labels, dashboard pins</td><td>Multiple devices supported.</td></tr>
       <tr><td><strong>Shelly Devices</strong></td><td>Device IP, name, channels, generation, labels, pins</td><td>Gen 1 and Gen 2 supported.</td></tr>
       <tr><td><strong>Home Assistant</strong></td><td>Poll token, HA URL, HA access token</td><td>Pull and push modes are independent.</td></tr>

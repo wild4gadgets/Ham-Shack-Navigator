@@ -8,8 +8,6 @@ const DEFAULTS = {
   enabled: false,
   ping_enabled: true,
   ping_interval_sec: 30,
-  dax_enabled: true,
-  dax_channel: 1,
   freq_step_small_khz: 50.0,
   freq_step_large_khz: 100.0,
   tx_button_label: 'MOX',
@@ -45,7 +43,6 @@ function _esc(str) {
 
 function radioCardHtml(radio, index) {
   const r = { ...DEFAULTS, ...radio };
-  const daxEnabled  = r.dax_enabled;
   const headerId    = `flex-heading-${index}`;
   const collapseId  = `flex-collapse-${index}`;
   const isPrimary   = r.enabled;
@@ -165,25 +162,6 @@ function radioCardHtml(radio, index) {
           </div>
 
           <hr style="border-color:#2a2a4a">
-          <h6 class="text-white-50 mb-3">DAX Audio</h6>
-
-          <div class="mb-3 form-check form-switch">
-            <input class="form-check-input flex-field" type="checkbox" data-field="dax_enabled"
-              id="flex-dax-enabled-${index}" ${daxEnabled ? 'checked' : ''}>
-            <label class="form-check-label" for="flex-dax-enabled-${index}">Enable DAX RX audio stream</label>
-          </div>
-
-          <div class="mb-4 flex-dax-options" style="${daxEnabled ? '' : 'opacity:0.5;pointer-events:none'}">
-            <label class="form-label">DAX Channel</label>
-            <select class="form-select flex-field" data-field="dax_channel" style="${INP}">
-              ${[1,2,3,4,5,6,7,8].map(n =>
-                `<option value="${n}"${r.dax_channel === n ? ' selected' : ''}>${n}</option>`
-              ).join('')}
-            </select>
-            <div class="form-text">DAX RX channel assigned to the primary slice in SmartSDR.</div>
-          </div>
-
-          <hr style="border-color:#2a2a4a">
           <h6 class="text-white-50 mb-3">Transmit Button</h6>
 
           <div class="mb-4">
@@ -240,8 +218,6 @@ function collectRadios(accordion) {
       enabled:                       card.dataset.primary === 'true',
       ping_enabled:                  get('ping_enabled') ?? true,
       ping_interval_sec:             Math.max(5, parseInt(get('ping_interval_sec'), 10) || 30),
-      dax_enabled:                   get('dax_enabled') ?? true,
-      dax_channel:                   parseInt(get('dax_channel'), 10) || 1,
       tx_button_label:               (txLabel.toUpperCase() || 'MOX').slice(0, 4),
       freq_step_small_khz:           parseFloat(get('freq_step_small_khz')) || 50.0,
       freq_step_large_khz:           parseFloat(get('freq_step_large_khz')) || 100.0,
@@ -384,11 +360,6 @@ export async function renderFlexRadioTab(container) {
           if (card) card.dataset.primary = String(active);
         });
         return;
-      }
-      if (e.target.dataset.field === 'dax_enabled') {
-        const card = e.target.closest('[data-radio-index]');
-        const opts = card?.querySelector('.flex-dax-options');
-        if (opts) opts.style.cssText = e.target.checked ? '' : 'opacity:0.5;pointer-events:none';
       }
     });
 

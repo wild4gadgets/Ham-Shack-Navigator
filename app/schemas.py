@@ -269,8 +269,6 @@ class FlexRadioSettings(BaseModel):
     enabled: bool = False
     ping_enabled: bool = True
     ping_interval_sec: int = 30
-    dax_enabled: bool = True
-    dax_channel: int = 1
     freq_step_small_khz: float = 50.0
     freq_step_large_khz: float = 100.0
     tx_button_label: str = "MOX"
