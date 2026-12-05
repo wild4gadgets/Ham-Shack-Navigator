@@ -18,6 +18,7 @@ import { renderBlitzortungTab } from '../components/settings/blitzortung.js';
 import { renderFlrigTab } from '../components/settings/flrig.js';
 import { renderWebhookTab } from '../components/settings/webhook.js';
 import { renderProfilesTab } from '../components/settings/profiles.js';
+import { renderBackupTab } from '../components/settings/backup.js';
 import { isAdmin } from '../state.js';
 
 // Full NAV — admin sees all, readonly sees only notifications + account
@@ -50,6 +51,7 @@ const ADMIN_NAV = [
       { id: 'ntfy',     label: 'ntfy',         icon: 'bell-fill' },
     ],
   },
+  { id: 'backup',  label: 'Backup & Restore', icon: 'shield-lock' },
   { id: 'account', label: 'Account', icon: 'person' },
 ];
 
@@ -78,6 +80,7 @@ const RENDERERS = {
   blitzortung:      renderBlitzortungTab,
   webhook:          renderWebhookTab,
   profiles:         renderProfilesTab,
+  backup:           renderBackupTab,
   account:          renderAccountTab,
 };
 
