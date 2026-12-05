@@ -487,6 +487,7 @@ docker compose logs app -f</pre>
       <tr><td><strong>ntfy</strong></td><td>Server URL, topic, optional token</td><td>Free push notifications; ntfy.sh or self-hosted.</td></tr>
       <tr><td><strong>Notification Toggles</strong></td><td>Per-channel, per-event enable/disable</td><td>Covers email, Telegram, IFTTT, and ntfy. Visible to read-only users.</td></tr>
       <tr><td><strong>Remote Webhook</strong></td><td>Generate API key for external workflow invocation</td><td>Used by Stream Deck, mobile apps, IFTTT, and Alexa. See section 14a for IFTTT/Alexa setup.</td></tr>
+      <tr><td><strong>Backup &amp; Restore</strong></td><td>Create encrypted configuration backup, restore from backup</td><td>Admin only. See section 15.</td></tr>
       <tr><td><strong>Account</strong></td><td>Change password, change email</td><td>Available to all users.</td></tr>
     </tbody>
   </table>
@@ -519,6 +520,7 @@ docker compose logs app -f</pre>
     <li><strong>monitoring_armed / monitoring_disarmed</strong> — monitoring state changes</li>
     <li><strong>shutdown_triggered / wind_alert / lightning_alert</strong> — automatic protection events</li>
     <li><strong>email_sent</strong> — email notification delivery</li>
+    <li><strong>backup</strong> — configuration backup created (info) or restored (warning)</li>
     <li><strong>login</strong> — user login events</li>
   </ul>
   <h4 style="color:#7eb8f7;margin-top:1.5rem">Severity Levels</h4>
@@ -678,10 +680,66 @@ POST https://hamshack.example.com:5000/api/v1/webhooks/run/a3f8c1.../My%20Workfl
 git pull
 docker compose up --build -d</pre>
   <p>Always use <code>--build</code> after a <code>git pull</code> — backend Python changes are baked into the Docker image and require a rebuild to take effect. The database and all settings are preserved across rebuilds.</p>
-  <p>Back up <code>./data/shack_weather.db</code> before updating if you have important event history.</p>
+  <p>Create a configuration backup (below) before updating. If you also want to keep event history, copy <code>./data/shack_weather.db</code> as well.</p>
 
-  <h4 style="color:#7eb8f7;margin-top:1.5rem">Database</h4>
-  <p>All data is stored in <code>./data/shack_weather.db</code> (SQLite). This file is mounted as a Docker volume and persists across container restarts and rebuilds. To back it up:</p>
+  <h4 style="color:#7eb8f7;margin-top:1.5rem">Configuration Backup &amp; Restore</h4>
+  <p>Ham Shack Navigator can save its entire configuration to a single encrypted backup file and restore it later, for example before an upgrade, when moving to new hardware, or after an SD card failure. Only admin users can create or restore backups.</p>
+
+  <h5 style="color:#a8c8f0;margin-top:1rem;font-size:1rem">What a backup contains</h5>
+  <ul>
+    <li>Station info and location profiles</li>
+    <li>All API keys and credentials (OpenWeatherMap, Tomorrow.io, QRZ, SMTP, Telegram, ntfy, IFTTT, Home Assistant, webhook key)</li>
+    <li>Thresholds, notification settings, DX Cluster, PSK Reporter, FlexRadio, flrig and Blitzortung settings</li>
+    <li>User accounts (email, role and password hash)</li>
+    <li>Kasa and Shelly devices, port/channel labels and dashboard pins</li>
+    <li>Workflows, workflow steps and schedules</li>
+    <li>Dashboard layouts and profiles</li>
+  </ul>
+  <p>The event history and cached weather data are not included. They are left untouched by a restore.</p>
+
+  <h5 style="color:#a8c8f0;margin-top:1rem;font-size:1rem">Encryption and password</h5>
+  <p>Backups are encrypted with AES-256 using a password you choose (minimum 8 characters). Because the file contains API keys and credentials, it cannot be opened without that password.</p>
+  <div class="alert alert-warning mt-2 mb-3" style="background:#2a2000;border-color:#6a5000;color:#d4a800;font-size:0.9rem">
+    <i class="bi bi-exclamation-triangle me-2"></i>
+    <strong>There is no way to recover a forgotten backup password.</strong> Store it in a password manager or another safe place, separately from the backup file.
+  </div>
+
+  <h5 style="color:#a8c8f0;margin-top:1rem;font-size:1rem">File name</h5>
+  <p>Backup files are named <code>ham-shack-navigator-backup-MMDDYY.hsnbak</code>, where MMDDYY is the month, day and two-digit year the backup was made (for example, <code>ham-shack-navigator-backup-120426.hsnbak</code> for December 4, 2026).</p>
+
+  <h5 style="color:#a8c8f0;margin-top:1rem;font-size:1rem">Creating a backup (web)</h5>
+  <ol>
+    <li>Go to <strong>Settings → Backup &amp; Restore</strong>.</li>
+    <li>Enter a backup password and type it again to confirm.</li>
+    <li>Click <strong>Create Backup</strong>.</li>
+    <li>Choose where to save the file. Chrome and Edge open a Save As dialog so you can pick any folder. Firefox and Safari save the file to your browser's download folder.</li>
+  </ol>
+
+  <h5 style="color:#a8c8f0;margin-top:1rem;font-size:1rem">Restoring a backup (web)</h5>
+  <ol>
+    <li>Go to <strong>Settings → Backup &amp; Restore</strong>.</li>
+    <li>Under <strong>Restore From Backup</strong>, choose the <code>.hsnbak</code> file and enter its password.</li>
+    <li>Click <strong>Verify &amp; Restore</strong>. The server decrypts and checks the file without changing anything.</li>
+    <li>Review the confirmation window, which shows when the backup was made, how many items of each type it contains, and which user accounts will exist after the restore.</li>
+    <li>Tick <em>I understand the current configuration will be replaced</em> and click <strong>Overwrite &amp; Restore</strong>.</li>
+  </ol>
+  <p>The server replaces the configuration, restarts itself, and reloads the page after about 10–20 seconds. If the restored user accounts differ from the current ones, sign in with an account and password from the backup.</p>
+  <div class="alert alert-warning mt-2 mb-3" style="background:#2a2000;border-color:#6a5000;color:#d4a800;font-size:0.9rem">
+    <i class="bi bi-exclamation-triangle me-2"></i>
+    <strong>A restore replaces all current configuration.</strong> It is all-or-nothing: if the file is damaged or the password is wrong, nothing is changed. A backup with no active admin account is rejected so you cannot lock yourself out.
+  </div>
+
+  <h5 style="color:#a8c8f0;margin-top:1rem;font-size:1rem">Backup and restore from the command line</h5>
+  <p>The same backups can be made on the server itself with the <code>backup.sh</code> script in the Ham-Shack-Navigator folder. The app container must be running.</p>
+  <pre class="help-code">cd Ham-Shack-Navigator
+./backup.sh backup</pre>
+  <p>The script asks where to save the file (press Enter to accept your home directory, or type a folder or full file path), then asks for the password twice. The file is saved readable only by your user account.</p>
+  <pre class="help-code">./backup.sh restore ~/ham-shack-navigator-backup-120426.hsnbak</pre>
+  <p>If you leave out the file name, the script asks for it. After you enter the password, it shows a summary of what the backup contains and only continues if you type <code>yes</code>. It then restores the configuration and restarts the app container.</p>
+  <p>Backup files from the web page and from <code>backup.sh</code> are interchangeable. A backup made one way can be restored the other way, or on a different server.</p>
+
+  <h4 style="color:#7eb8f7;margin-top:1.5rem">Full Database Copy</h4>
+  <p>All data, including event history, is stored in <code>./data/shack_weather.db</code> (SQLite). This file is mounted as a Docker volume and persists across container restarts and rebuilds. For a raw copy of everything, stop the app and copy the file. Note that this copy is not encrypted.</p>
   <pre class="help-code">docker compose down
 cp data/shack_weather.db data/shack_weather.db.backup
 docker compose up -d</pre>
@@ -700,6 +758,13 @@ docker compose logs app --tail=50</pre>
   <!-- 16. Troubleshooting -->
   <h2 id="h-troubleshooting" class="help-section-title">16. Troubleshooting</h2>
   <div style="display:flex;flex-direction:column;gap:1rem">
+
+    <div class="card" style="background:#1a1a2e;border-color:#2a2a4a">
+      <div class="card-body">
+        <strong style="color:#7eb8f7">Restore says "Incorrect password, or the backup file is corrupted"</strong>
+        <p class="mt-1 mb-0">The password does not match the one used when the backup was created (passwords are case-sensitive), or the file was modified or only partly copied. A forgotten backup password cannot be recovered. Nothing is changed when a restore fails.</p>
+      </div>
+    </div>
 
     <div class="card" style="background:#1a1a2e;border-color:#2a2a4a">
       <div class="card-body">

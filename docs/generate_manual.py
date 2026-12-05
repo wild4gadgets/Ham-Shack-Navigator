@@ -472,6 +472,7 @@ rows_data = [
     ('Telegram', 'Bot token, chat ID', 'Get bot from @BotFather'),
     ('ntfy', 'Server URL, topic, optional token', 'Free push notifications; ntfy.sh or self-hosted'),
     ('Notification Toggles', 'Per-channel, per-event enable/disable', 'Visible to read-only users; covers email, Telegram, IFTTT, ntfy'),
+    ('Backup & Restore', 'Create encrypted configuration backup, restore from backup', 'Admin only; see Section 15'),
     ('Account', 'Change password, change email (admin)', 'Available to all users'),
 ]
 for row_data in rows_data:
@@ -506,6 +507,7 @@ add_bullet('ifttt_step_started / ifttt_step_completed / ifttt_step_failed — IF
 add_bullet('monitoring_armed / monitoring_disarmed — protection state changes')
 add_bullet('shutdown_triggered / wind_alert / lightning_alert — automatic protection events')
 add_bullet('email_sent — email notification delivery')
+add_bullet('backup — configuration backup created (info) or restored (warning)')
 
 add_heading('Severity Levels', 2)
 add_bullet('Info — normal operational events')
@@ -540,8 +542,54 @@ add_heading('Updating the Application', 2)
 add_code('cd Ham-Shack-Navigator\ngit pull\ndocker compose build app\ndocker compose up -d')
 add_para('The database is preserved across updates.')
 
-add_heading('Database Backup', 2)
-add_para('All data is stored in ./data/shack_weather.db (SQLite). To back it up:')
+add_heading('Configuration Backup & Restore', 2)
+add_para('Ham Shack Navigator can save its entire configuration to a single encrypted backup file and restore it later, for example before an upgrade, when moving to new hardware, or after an SD card failure. Only admin users can create or restore backups.')
+
+add_heading('What a Backup Contains', 3)
+add_bullet('Station info and location profiles')
+add_bullet('All API keys and credentials (OpenWeatherMap, Tomorrow.io, QRZ, SMTP, Telegram, ntfy, IFTTT, Home Assistant, webhook key)')
+add_bullet('Thresholds, notification settings, DX Cluster, PSK Reporter, FlexRadio, flrig and Blitzortung settings')
+add_bullet('User accounts (email, role, and password hash)')
+add_bullet('Kasa and Shelly devices, port/channel labels and dashboard pins')
+add_bullet('Workflows, workflow steps and schedules')
+add_bullet('Dashboard layouts and profiles')
+add_para('The event history and cached weather data are not included. They are left untouched by a restore.')
+
+add_heading('Encryption and Password', 3)
+add_para('Backups are encrypted with AES-256 using a password you choose (minimum 8 characters). Because the file contains API keys and credentials, it cannot be opened without that password.')
+add_note('There is no way to recover a forgotten backup password. Store it in a password manager or another safe place, separately from the backup file.', 'Important')
+
+add_heading('File Name', 3)
+add_para('Backup files are named ham-shack-navigator-backup-MMDDYY.hsnbak, where MMDDYY is the month, day and two-digit year the backup was made (for example, ham-shack-navigator-backup-120426.hsnbak for December 4, 2026).')
+
+add_heading('Creating a Backup (Web)', 3)
+add_numbered('Go to Settings → Backup & Restore.')
+add_numbered('Enter a backup password and type it again to confirm.')
+add_numbered('Click Create Backup.')
+add_numbered('Choose where to save the file. Chrome and Edge open a Save As dialog so you can pick any folder. Firefox and Safari save the file to your browser\'s download folder.')
+add_para('A message confirms when the backup has been saved.')
+
+add_heading('Restoring a Backup (Web)', 3)
+add_numbered('Go to Settings → Backup & Restore.')
+add_numbered('Under Restore From Backup, choose the .hsnbak file and enter its password.')
+add_numbered('Click Verify & Restore. The server decrypts and checks the file without changing anything.')
+add_numbered('Review the confirmation window, which shows when the backup was made, how many items of each type it contains, and which user accounts will exist after the restore.')
+add_numbered('Tick "I understand the current configuration will be replaced" and click Overwrite & Restore.')
+add_para('The server replaces the configuration, restarts itself, and reloads the page after about 10–20 seconds. If the restored user accounts differ from the current ones, sign in with an account and password from the backup.')
+add_note('A restore replaces all current configuration. It is all-or-nothing: if the file is damaged or the password is wrong, nothing is changed. A backup with no active admin account is rejected so you cannot lock yourself out.', 'Warning')
+
+add_heading('Backup and Restore from the Command Line', 3)
+add_para('The same backups can be made on the server itself with the backup.sh script in the Ham-Shack-Navigator folder. The app container must be running.')
+add_para('To create a backup:')
+add_code('cd Ham-Shack-Navigator\n./backup.sh backup')
+add_para('The script asks where to save the file (press Enter to accept your home directory, or type a folder or full file path), then asks for the password twice. The file is saved readable only by your user account.')
+add_para('To restore a backup:')
+add_code('./backup.sh restore ~/ham-shack-navigator-backup-120426.hsnbak')
+add_para('If you leave out the file name, the script asks for it. After you enter the password, the script shows a summary of what the backup contains and only continues if you type yes. It then restores the configuration and restarts the app container.')
+add_note('Backup files from the web page and from backup.sh are interchangeable. A backup made one way can be restored the other way, or on a different server.')
+
+add_heading('Full Database Copy', 2)
+add_para('All data, including event history, is stored in ./data/shack_weather.db (SQLite). For a raw copy of everything, stop the app and copy the file. Note that this copy is not encrypted.')
 add_code('docker compose down\ncp data/shack_weather.db data/shack_weather.db.backup\ndocker compose up -d')
 
 add_heading('Viewing Logs', 2)
@@ -567,6 +615,8 @@ issues = [
      'Schedules use UTC time. Verify the schedule is enabled and the time is correct. Check the Events log for workflow_started or workflow_failed entries around the scheduled time.'),
     ('FlexRadio not showing on dashboard',
      'Verify the FlexRadio IP in Settings → FlexRadio and that the radio is on and reachable. The listener uses UDP — both devices must be on the same subnet.'),
+    ('Restore says "Incorrect password, or the backup file is corrupted"',
+     'The password does not match the one used when the backup was created (passwords are case-sensitive), or the file was modified or only partly copied. A forgotten backup password cannot be recovered. Nothing is changed when a restore fails.'),
     ('Container fails to start after update',
      'Run: docker compose logs app --tail=50. Common causes: missing .env file or invalid JWT_SECRET. Ensure JWT_SECRET is set in .env.'),
 ]
