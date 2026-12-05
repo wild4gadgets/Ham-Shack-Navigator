@@ -3,7 +3,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
 from sqlalchemy.orm import selectinload
 
-from dependencies import get_db, get_current_user
+from dependencies import get_db, get_current_user, require_admin
 from models import User, ShellyDevice, ShellyChannel
 from schemas import (
     ShellyDeviceCreate, ShellyDeviceUpdate, ShellyChannelUpdate,
@@ -31,7 +31,7 @@ async def list_devices(db: AsyncSession = Depends(get_db), _: User = Depends(get
 async def create_device(
     body: ShellyDeviceCreate,
     db: AsyncSession = Depends(get_db),
-    _: User = Depends(get_current_user),
+    _: User = Depends(require_admin),
 ):
     if body.channel_count < 1 or body.channel_count > 8:
         raise HTTPException(status_code=400, detail="channel_count must be between 1 and 8")
@@ -55,7 +55,7 @@ async def update_device(
     device_id: int,
     body: ShellyDeviceUpdate,
     db: AsyncSession = Depends(get_db),
-    _: User = Depends(get_current_user),
+    _: User = Depends(require_admin),
 ):
     result = await db.execute(select(ShellyDevice).where(ShellyDevice.id == device_id))
     device = result.scalar_one_or_none()
@@ -78,7 +78,7 @@ async def update_device(
 async def delete_device(
     device_id: int,
     db: AsyncSession = Depends(get_db),
-    _: User = Depends(get_current_user),
+    _: User = Depends(require_admin),
 ):
     result = await db.execute(select(ShellyDevice).where(ShellyDevice.id == device_id))
     device = result.scalar_one_or_none()
@@ -142,7 +142,7 @@ async def update_channel(
     channel_id: int,
     body: ShellyChannelUpdate,
     db: AsyncSession = Depends(get_db),
-    _: User = Depends(get_current_user),
+    _: User = Depends(require_admin),
 ):
     result = await db.execute(select(ShellyChannel).where(ShellyChannel.id == channel_id))
     channel = result.scalar_one_or_none()
@@ -162,7 +162,7 @@ async def control_channel(
     channel_id: int,
     body: dict,
     db: AsyncSession = Depends(get_db),
-    _: User = Depends(get_current_user),
+    _: User = Depends(require_admin),
 ):
     action = body.get("action", "")
     if action not in ("on", "off"):

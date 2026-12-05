@@ -194,7 +194,7 @@ async def list_workflows(db: AsyncSession = Depends(get_db), _: User = Depends(g
 async def create_workflow(
     body: WorkflowCreate,
     db: AsyncSession = Depends(get_db),
-    _: User = Depends(get_current_user),
+    _: User = Depends(require_admin),
 ):
     name = body.name.strip()
     if not name:
@@ -215,7 +215,7 @@ async def rename_workflow(
     workflow_id: int,
     body: WorkflowCreate,
     db: AsyncSession = Depends(get_db),
-    _: User = Depends(get_current_user),
+    _: User = Depends(require_admin),
 ):
     result = await db.execute(select(Workflow).where(Workflow.id == workflow_id))
     wf = result.scalar_one_or_none()
@@ -237,7 +237,7 @@ async def rename_workflow(
 async def delete_workflow(
     workflow_id: int,
     db: AsyncSession = Depends(get_db),
-    _: User = Depends(get_current_user),
+    _: User = Depends(require_admin),
 ):
     result = await db.execute(select(Workflow).where(Workflow.id == workflow_id))
     wf = result.scalar_one_or_none()
@@ -278,7 +278,7 @@ async def put_steps(
     workflow_id: int,
     body: WorkflowStepsRequest,
     db: AsyncSession = Depends(get_db),
-    _: User = Depends(get_current_user),
+    _: User = Depends(require_admin),
 ):
     result = await db.execute(select(Workflow).where(Workflow.id == workflow_id))
     wf_row = result.scalar_one_or_none()
@@ -586,7 +586,7 @@ async def list_scheduled_workflows(db: AsyncSession = Depends(get_db), _: User =
 async def create_scheduled_workflow(
     body: ScheduledWorkflowCreate,
     db: AsyncSession = Depends(get_db),
-    _: User = Depends(get_current_user),
+    _: User = Depends(require_admin),
 ):
     wf = (await db.execute(select(Workflow).where(Workflow.id == body.workflow_id))).scalar_one_or_none()
     if not wf:
@@ -618,7 +618,7 @@ async def update_scheduled_workflow(
     sw_id: int,
     body: ScheduledWorkflowUpdate,
     db: AsyncSession = Depends(get_db),
-    _: User = Depends(get_current_user),
+    _: User = Depends(require_admin),
 ):
     sw = await _fetch_sw(db, sw_id)
 
@@ -653,7 +653,7 @@ async def update_scheduled_workflow(
 async def delete_scheduled_workflow(
     sw_id: int,
     db: AsyncSession = Depends(get_db),
-    _: User = Depends(get_current_user),
+    _: User = Depends(require_admin),
 ):
     result = await db.execute(select(ScheduledWorkflow).where(ScheduledWorkflow.id == sw_id))
     sw = result.scalar_one_or_none()

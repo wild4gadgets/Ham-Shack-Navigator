@@ -125,7 +125,7 @@ async def list_ports(db: AsyncSession = Depends(get_db), _: User = Depends(get_c
 @router.put("/ports/{port_id}", response_model=KasaPortResponse)
 async def update_port(
     port_id: int, body: KasaPortUpdate,
-    db: AsyncSession = Depends(get_db), _: User = Depends(get_current_user)
+    db: AsyncSession = Depends(get_db), _: User = Depends(require_admin)
 ):
     result = await db.execute(select(KasaPort).where(KasaPort.id == port_id))
     port = result.scalar_one_or_none()

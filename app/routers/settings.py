@@ -484,7 +484,7 @@ async def get_notifications(db: AsyncSession = Depends(get_db), _: User = Depend
 
 
 @router.put("/notifications")
-async def put_notifications(body: NotificationSettings, db: AsyncSession = Depends(get_db), _: User = Depends(get_current_user)):
+async def put_notifications(body: NotificationSettings, db: AsyncSession = Depends(get_db), _: User = Depends(require_admin)):
     await _save_setting(db, "notifications", body.model_dump())
     return {"detail": "Saved"}
 

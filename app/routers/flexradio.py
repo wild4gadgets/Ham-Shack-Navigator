@@ -3,7 +3,7 @@ import logging
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 
-from dependencies import get_current_user
+from dependencies import get_current_user, require_admin
 from models import User
 from services.flexradio_service import get_state, send_command, start_tune, stop_tune, update_transmit_power
 
@@ -40,7 +40,7 @@ class TuneCarrierRequest(BaseModel):
 
 
 @router.post("/power")
-async def set_rf_power(body: PowerRequest, _: User = Depends(get_current_user)):
+async def set_rf_power(body: PowerRequest, _: User = Depends(require_admin)):
     """Set the transmitter RF power level (1–100)."""
     if not 1 <= body.rf_power <= 100:
         raise HTTPException(status_code=400, detail="rf_power must be 1–100")
@@ -55,7 +55,7 @@ async def set_rf_power(body: PowerRequest, _: User = Depends(get_current_user)):
 
 
 @router.post("/tune-carrier")
-async def set_tune_carrier(body: TuneCarrierRequest, _: User = Depends(get_current_user)):
+async def set_tune_carrier(body: TuneCarrierRequest, _: User = Depends(require_admin)):
     """Start or stop a tune carrier (low-power TX for external ATU tuning)."""
     if not get_state().get("connected"):
         raise HTTPException(status_code=503, detail="Radio not connected")
@@ -66,7 +66,7 @@ async def set_tune_carrier(body: TuneCarrierRequest, _: User = Depends(get_curre
 
 
 @router.post("/atu")
-async def set_atu(body: AtuRequest, _: User = Depends(get_current_user)):
+async def set_atu(body: AtuRequest, _: User = Depends(require_admin)):
     """Enable or bypass the ATU (antenna tuner)."""
     state = get_state()
     if not state.get("connected"):
@@ -78,7 +78,7 @@ async def set_atu(body: AtuRequest, _: User = Depends(get_current_user)):
 
 
 @router.post("/mox")
-async def set_mox(body: MoxRequest, _: User = Depends(get_current_user)):
+async def set_mox(body: MoxRequest, _: User = Depends(require_admin)):
     """Toggle MOX (software PTT). mox=true → transmit on, false → transmit off."""
     state = get_state()
     if not state.get("connected"):
@@ -127,7 +127,7 @@ async def get_flexradio_status(_: User = Depends(get_current_user)):
 
 
 @router.post("/tune")
-async def tune_slice(body: TuneRequest, _: User = Depends(get_current_user)):
+async def tune_slice(body: TuneRequest, _: User = Depends(require_admin)):
     """Tune the primary slice to a new frequency (MHz)."""
     state = get_state()
     if not state.get("connected"):
@@ -144,7 +144,7 @@ async def tune_slice(body: TuneRequest, _: User = Depends(get_current_user)):
 
 
 @router.post("/mode")
-async def set_mode(body: ModeRequest, _: User = Depends(get_current_user)):
+async def set_mode(body: ModeRequest, _: User = Depends(require_admin)):
     """Set the mode of the active slice."""
     mode = body.mode.upper()
     if mode not in VALID_MODES:

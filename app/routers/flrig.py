@@ -3,7 +3,7 @@ import logging
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 
-from dependencies import get_current_user
+from dependencies import get_current_user, require_admin
 from models import User
 from services.flrig_service import (
     get_state, get_available_modes,
@@ -44,7 +44,7 @@ async def get_flrig_modes(_: User = Depends(get_current_user)):
 
 
 @router.post("/tune")
-async def tune_flrig(body: TuneRequest, _: User = Depends(get_current_user)):
+async def tune_flrig(body: TuneRequest, _: User = Depends(require_admin)):
     if body.frequency_hz <= 0:
         raise HTTPException(status_code=400, detail="frequency_hz must be > 0")
     if not get_state().get("connected"):
@@ -56,7 +56,7 @@ async def tune_flrig(body: TuneRequest, _: User = Depends(get_current_user)):
 
 
 @router.post("/mode")
-async def set_flrig_mode(body: ModeRequest, _: User = Depends(get_current_user)):
+async def set_flrig_mode(body: ModeRequest, _: User = Depends(require_admin)):
     modes = get_available_modes()
     if modes and body.mode not in modes:
         raise HTTPException(status_code=400, detail=f"Invalid mode. Available: {modes}")
@@ -69,7 +69,7 @@ async def set_flrig_mode(body: ModeRequest, _: User = Depends(get_current_user))
 
 
 @router.post("/ptt")
-async def set_flrig_ptt(body: PttRequest, _: User = Depends(get_current_user)):
+async def set_flrig_ptt(body: PttRequest, _: User = Depends(require_admin)):
     if not get_state().get("connected"):
         raise HTTPException(status_code=503, detail="flrig not connected")
     ok = await set_ptt(body.active)

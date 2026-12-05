@@ -115,7 +115,7 @@ async function _adjustTileFontScale(kind, delta) {
 }
 
 function escHtml(s) {
-  return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 }
 
 export async function renderDashboard(container) {
@@ -851,10 +851,10 @@ export async function renderDashboard(container) {
             </tr></thead>
             <tbody>${result.items.map(ev => `<tr>
               <td><small>${new Date(ev.created_at.slice(0,19)+'Z').toLocaleString(undefined,{dateStyle:'short',timeStyle:'medium'})}</small></td>
-              <td><small class="font-monospace">${ev.event_type}</small></td>
-              <td><span class="badge ${sevClass[ev.severity]||'bg-secondary'}">${ev.severity}</span></td>
-              <td><small>${ev.message}</small></td>
-              <td><small class="text-muted">${ev.meta ? JSON.stringify(JSON.parse(ev.meta)).substring(0,80) : ''}</small></td>
+              <td><small class="font-monospace">${escHtml(ev.event_type)}</small></td>
+              <td><span class="badge ${sevClass[ev.severity]||'bg-secondary'}">${escHtml(ev.severity)}</span></td>
+              <td><small>${escHtml(ev.message)}</small></td>
+              <td><small class="text-muted">${ev.meta ? escHtml(JSON.stringify(JSON.parse(ev.meta)).substring(0,80)) : ''}</small></td>
             </tr>`).join('')}</tbody>
           </table>
           <div class="p-2 text-muted text-end"><small>Total: ${result.total} events</small></div>`;
@@ -879,7 +879,7 @@ export async function renderDashboard(container) {
         }
       }
     } catch (err) {
-      body.innerHTML = `<div class="alert alert-danger m-3">Failed to load events: ${err.message}</div>`;
+      body.innerHTML = `<div class="alert alert-danger m-3">Failed to load events: ${escHtml(err.message)}</div>`;
     }
   }
 
@@ -1060,7 +1060,7 @@ async function _populateWorkflowDropdown() {
   menu.innerHTML = '';
   if (_runningWorkflowName) {
     const statusLi = document.createElement('li');
-    statusLi.innerHTML = `<span class="dropdown-item-text text-warning fw-semibold">Workflow ‘${_runningWorkflowName}’ running</span>`;
+    statusLi.innerHTML = `<span class="dropdown-item-text text-warning fw-semibold">Workflow ‘${escHtml(_runningWorkflowName)}’ running</span>`;
     menu.appendChild(statusLi);
     const endLi = document.createElement('li');
     const endA = document.createElement('a');
@@ -1805,9 +1805,9 @@ function renderAlerts(alerts) {
     const expires = a.expires ? new Date(a.expires).toLocaleString(undefined, { dateStyle: 'short', timeStyle: 'short' }) : '';
     return `<div style="background:${s.bg};border-left:4px solid ${s.border};padding:8px 10px;margin:0;border-radius:4px">
       <div style="display:flex;align-items:center;gap:6px;color:${s.text};font-weight:700;font-size:0.9rem">
-        <i class="bi ${s.icon}"></i>${a.event}
+        <i class="bi ${s.icon}"></i>${escHtml(a.event)}
       </div>
-      ${a.headline ? `<div style="color:#cbd5e1;font-size:0.8rem;margin-top:2px">${a.headline}</div>` : ''}
+      ${a.headline ? `<div style="color:#cbd5e1;font-size:0.8rem;margin-top:2px">${escHtml(a.headline)}</div>` : ''}
       ${expires ? `<div style="color:#64748b;font-size:0.75rem;margin-top:2px">Expires: ${expires}</div>` : ''}
     </div>`;
   }).join('');
@@ -3073,7 +3073,7 @@ async function connectWS() {
         const alertDiv = document.getElementById('alerts-area');
         const alertSection = document.querySelector('[data-section="alerts"]');
         if (alertDiv) {
-          alertDiv.innerHTML = `<div class="alert alert-danger mb-0"><strong>SHUTDOWN TRIGGERED:</strong> ${msg.reason}</div>`;
+          alertDiv.innerHTML = `<div class="alert alert-danger mb-0"><strong>SHUTDOWN TRIGGERED:</strong> ${escHtml(msg.reason)}</div>`;
         }
         if (alertSection) alertSection.style.display = '';
       }

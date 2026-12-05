@@ -1,5 +1,9 @@
 import { apiGet } from '../api.js';
 
+function escHtml(s) {
+  return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
 let currentPage = 1;
 const PAGE_SIZE = 50;
 
@@ -63,7 +67,7 @@ async function loadEvents(page) {
     renderPagination(result);
   } catch (e) {
     const c = document.getElementById('events-table-container');
-    if (c) c.innerHTML = `<div class="alert alert-danger m-3">Failed to load events: ${e.message}</div>`;
+    if (c) c.innerHTML = `<div class="alert alert-danger m-3">Failed to load events: ${escHtml(e.message)}</div>`;
   }
 }
 
@@ -93,10 +97,10 @@ function renderTable(result) {
         ${result.items.map(ev => `
           <tr>
             <td><small>${new Date(ev.created_at.slice(0, 19) + 'Z').toLocaleString(undefined, { dateStyle: 'short', timeStyle: 'medium' })}</small></td>
-            <td><small class="font-monospace">${ev.event_type}</small></td>
-            <td><span class="badge ${severityClass[ev.severity] || 'bg-secondary'}">${ev.severity}</span></td>
-            <td><small>${ev.message}</small></td>
-            <td><small class="text-muted">${ev.meta ? JSON.stringify(JSON.parse(ev.meta)).substring(0, 80) : ''}</small></td>
+            <td><small class="font-monospace">${escHtml(ev.event_type)}</small></td>
+            <td><span class="badge ${severityClass[ev.severity] || 'bg-secondary'}">${escHtml(ev.severity)}</span></td>
+            <td><small>${escHtml(ev.message)}</small></td>
+            <td><small class="text-muted">${ev.meta ? escHtml(JSON.stringify(JSON.parse(ev.meta)).substring(0, 80)) : ''}</small></td>
           </tr>
         `).join('')}
       </tbody>

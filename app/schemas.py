@@ -28,9 +28,27 @@ class SetupRequest(BaseModel):
         return validate_password_complexity(v)
 
 
+_EMAIL_RE = re.compile(r"^[^@\s<>\"'&]+@[^@\s<>\"'&]+$")
+
+
 class LoginRequest(BaseModel):
     email: str
     password: str
+
+    @field_validator("email")
+    @classmethod
+    def email_format(cls, v):
+        # Rejects markup so failed-login events can't carry an XSS payload
+        if len(v) > 254 or not _EMAIL_RE.match(v):
+            raise ValueError("Invalid email address")
+        return v
+
+    @field_validator("password")
+    @classmethod
+    def password_length(cls, v):
+        if len(v) > 256:
+            raise ValueError("Password too long")
+        return v
 
 
 class TokenResponse(BaseModel):

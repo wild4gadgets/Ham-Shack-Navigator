@@ -12,7 +12,7 @@ from fastapi import APIRouter, Depends, Query, HTTPException
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
 
-from dependencies import get_db, get_current_user
+from dependencies import get_db, get_current_user, require_admin
 from models import Setting, User
 from schemas import QrzSettings
 
@@ -137,7 +137,7 @@ async def get_qrz_settings(
 async def put_qrz_settings(
     body: QrzSettings,
     db: AsyncSession = Depends(get_db),
-    _: User = Depends(get_current_user),
+    _: User = Depends(require_admin),
 ):
     global _qrz_session_key
     existing = await _get_setting(db, "qrz")
