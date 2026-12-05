@@ -1,3 +1,6 @@
+# Hide the nginx version in the Server header and on error pages
+server_tokens off;
+
 upstream app {
     server ${APP_HOST}:${APP_PORT};
 }
